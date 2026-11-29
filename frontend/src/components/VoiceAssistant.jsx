@@ -11,23 +11,28 @@ export default function VoiceAssistant({ value, onChange, language = "en-IN" }) 
   const recognitionRef=useRef(null);
   const latestValue=useRef(value);
   const finalText=useRef("");
+  const capturedText=useRef("");
   useEffect(()=>{latestValue.current=value},[value]);
-  useEffect(()=>{setSupport(speechSupport());return()=>{try{recognitionRef.current?.abort()}catch{};window.speechSynthesis?.cancel()}},[]);
+  useEffect(()=>{setSupport(speechSupport());return()=>{try{recognitionRef.current?.abort()}catch{};if(typeof window!=="undefined")window.speechSynthesis?.cancel()}},[]);
   useEffect(()=>{if(listening&&recognitionRef.current){try{recognitionRef.current.abort()}catch{};recognitionRef.current=null;setListening(false);setMessage(t("languageChanged"))}},[language]);
   function listen(){
     if(!support.recognition){setMessage(t("speechUnavailable"));return}
     finalText.current="";
+    capturedText.current="";
     setMessage(t("listening"));
     try{
       recognitionRef.current=startListening(language,(text,meta)=>{
-        if(meta?.final){finalText.current=text;const prior=latestValue.current.trim();onChange(`${prior?prior+" ":""}${text}`.trim());setMessage(t("voiceCaptured"))}
-        else setMessage(text);
+        capturedText.current=text;
+        const prior=latestValue.current.trim();
+        onChange(`${prior?prior+" ":""}${text}`.trim());
+        if(meta?.final){finalText.current=text;setMessage(t("voiceCaptured"))}
+        else if(text)setMessage(text);
       },err=>{setMessage(t(`speechError_${err}`) || t("speechError_unknown"));setListening(false);recognitionRef.current=null},()=>{
         setListening(false);recognitionRef.current=null;
-        if(!finalText.current)setMessage(current=>current||t("listeningEnded"));
+        if(!finalText.current)setMessage(capturedText.current?t("voiceCaptured"):t("listeningEnded"));
       });
       setListening(true);
-    }catch(error){setMessage(error.message==="speech-unavailable"?t("speechUnavailable"):t("speechError_unknown"));setListening(false)}
+    }catch(error){recognitionRef.current=null;setMessage(error.message==="speech-unavailable"?t("speechUnavailable"):t("speechError_unknown"));setListening(false)}
   }
   function stop(){try{recognitionRef.current?.stop()}catch{};setListening(false)}
   function readInstructions(){if(!speak(t("speakNaturally"),language))setMessage(t("ttsUnavailable"))}

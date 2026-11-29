@@ -29,7 +29,7 @@ export function startListening(language = "en-IN", onResult, onError, onEnd) {
       if (event.results[i].isFinal) finalText += `${text} `;
       else interim += text;
     }
-    onResult?.((finalText + interim).trim(), { final: Boolean(finalText.trim()) });
+    onResult?.((finalText + interim).trim(), { final: Boolean(event.results[event.results.length - 1]?.isFinal), interim: Boolean(interim) });
   };
   recognition.onerror = (event) => onError?.(event.error || "unknown");
   recognition.onend = () => onEnd?.();
