@@ -21,15 +21,15 @@ export function startListening(language = "en-IN", onResult, onError, onEnd) {
   recognition.continuous = false;
   recognition.interimResults = true;
   recognition.maxAlternatives = 3;
-  let finalText = "";
   recognition.onresult = (event) => {
-    let interim = "";
-    for (let i = event.resultIndex; i < event.results.length; i += 1) {
+    const segments = [];
+    let hasInterim = false;
+    for (let i = 0; i < event.results.length; i += 1) {
       const text = event.results[i][0]?.transcript || "";
-      if (event.results[i].isFinal) finalText += `${text} `;
-      else interim += text;
+      if (text) segments.push(text.trim());
+      if (!event.results[i].isFinal) hasInterim = true;
     }
-    onResult?.((finalText + interim).trim(), { final: Boolean(event.results[event.results.length - 1]?.isFinal), interim: Boolean(interim) });
+    onResult?.(segments.join(" ").trim(), { final: segments.length > 0 && !hasInterim, interim: hasInterim });
   };
   recognition.onerror = (event) => onError?.(event.error || "unknown");
   recognition.onend = () => onEnd?.();

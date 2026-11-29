@@ -12,6 +12,7 @@ export default function VoiceAssistant({ value, onChange, language = "en-IN" }) 
   const latestValue=useRef(value);
   const finalText=useRef("");
   const capturedText=useRef("");
+  const dictationBase=useRef("");
   useEffect(()=>{latestValue.current=value},[value]);
   useEffect(()=>{setSupport(speechSupport());return()=>{try{recognitionRef.current?.abort()}catch{};if(typeof window!=="undefined")window.speechSynthesis?.cancel()}},[]);
   useEffect(()=>{if(listening&&recognitionRef.current){try{recognitionRef.current.abort()}catch{};recognitionRef.current=null;setListening(false);setMessage(t("languageChanged"))}},[language]);
@@ -19,12 +20,12 @@ export default function VoiceAssistant({ value, onChange, language = "en-IN" }) 
     if(!support.recognition){setMessage(t("speechUnavailable"));return}
     finalText.current="";
     capturedText.current="";
+    dictationBase.current=latestValue.current.trim();
     setMessage(t("listening"));
     try{
       recognitionRef.current=startListening(language,(text,meta)=>{
         capturedText.current=text;
-        const prior=latestValue.current.trim();
-        onChange(`${prior?prior+" ":""}${text}`.trim());
+        onChange(`${dictationBase.current?dictationBase.current+" ":""}${text}`.trim());
         if(meta?.final){finalText.current=text;setMessage(t("voiceCaptured"))}
         else if(text)setMessage(text);
       },err=>{setMessage(t(`speechError_${err}`) || t("speechError_unknown"));setListening(false);recognitionRef.current=null},()=>{
