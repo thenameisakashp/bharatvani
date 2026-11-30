@@ -19,6 +19,10 @@ export async function trackComplaint(complaintId) {
   const { data } = await api.get(`/complaints/${encodeURIComponent(complaintId)}`);
   return data;
 }
+export async function analyzeVoiceComplaint(input) {
+  const { data } = await api.post("/voice/analyze", input);
+  return data;
+}
 export async function getComplaintImage(url) {
   const { data } = await api.get(url.replace(/^\/api/, ""), { responseType: "blob" });
   return URL.createObjectURL(data);

@@ -2,7 +2,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .database import Base, engine
-from .routes import auth, complaints, location, admin
+from .routes import auth, complaints, location, admin, voice
 from .services.voice_service import voice_capabilities
 
 Base.metadata.create_all(bind=engine)
@@ -28,6 +28,7 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(complaints.router, prefix="/api")
 app.include_router(location.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
+app.include_router(voice.router, prefix="/api")
 
 @app.get("/")
 def root():

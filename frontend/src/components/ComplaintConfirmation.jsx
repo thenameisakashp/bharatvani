@@ -1,8 +1,31 @@
+import { useEffect } from "react";
 import { CheckCircle2, Copy } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n.jsx";
+
 export default function ComplaintConfirmation({ complaint, onReset }) {
   const { t } = useLanguage();
+
+  useEffect(() => {
+    if (complaint && complaint.complaint_id) {
+      try {
+        const history = JSON.parse(localStorage.getItem("bharatvani-citizen-history") || "[]");
+        const exists = history.some(item => item.complaint_id === complaint.complaint_id);
+        if (!exists) {
+          history.unshift({
+            complaint_id: complaint.complaint_id,
+            category: complaint.category,
+            description: complaint.description,
+            created_at: complaint.created_at || new Date().toISOString()
+          });
+          localStorage.setItem("bharatvani-citizen-history", JSON.stringify(history.slice(0, 50)));
+        }
+      } catch (e) {
+        console.error("Failed to save to local history", e);
+      }
+    }
+  }, [complaint]);
+
   if (!complaint) return null;
   return <div className="confirmation-card">
     <CheckCircle2 size={42}/><h2>{t("complaintRegistered")}</h2><p>{t("reportSaved")}</p>

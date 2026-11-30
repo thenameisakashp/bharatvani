@@ -9,11 +9,18 @@ const Login = lazy(() => import("./pages/Login.jsx"));
 const RegisterComplaint = lazy(() => import("./pages/RegisterComplaint.jsx"));
 const TrackComplaint = lazy(() => import("./pages/TrackComplaint.jsx"));
 const Admin = lazy(() => import("./pages/Admin.jsx"));
+const CitizenDashboard = lazy(() => import("./pages/CitizenDashboard.jsx"));
 
 export default function App() {
   const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
-  const nav = [{to:"/",label:t("home")},{to:"/complaint",label:t("report")},{to:"/track",label:t("trackComplaint")},{to:"/admin",label:t("admin")}];
+  const nav = [
+    {to:"/",label:t("home")},
+    {to:"/complaint",label:t("report")},
+    {to:"/track",label:t("trackComplaint")},
+    {to:"/dashboard",label:"Dashboard"},
+    {to:"/admin",label:t("admin")}
+  ];
   return <div className="app-shell">
     <header className="site-header">
       <Link className="brand" to="/" onClick={()=>setMenuOpen(false)}>
@@ -29,6 +36,7 @@ export default function App() {
     <main className="main-content"><Suspense fallback={<div className="route-loading" role="status">{t("servicesChecking")}</div>}><Routes>
       <Route path="/" element={<Home/>}/><Route path="/login" element={<Login/>}/>
       <Route path="/complaint" element={<RegisterComplaint/>}/><Route path="/track" element={<TrackComplaint/>}/>
+      <Route path="/dashboard" element={<CitizenDashboard/>}/>
       <Route path="/admin" element={<Admin/>}/><Route path="*" element={<Home/>}/>
     </Routes></Suspense></main>
     <footer className="site-footer"><span>© 2026 BharatVani</span><span><ShieldCheck size={14}/>{t("footer")}</span><span className="footer-note">{t("footerNote")}</span></footer>
