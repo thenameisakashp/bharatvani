@@ -7,7 +7,6 @@ KEYWORDS = {
     "Water leakage": ["water leak", "leakage", "pipe burst", "water supply", "ನೀರು", "पानी"],
     "Public sanitation": ["toilet", "sanitation", "dirty", "public hygiene", "ಸ್ವಚ್ಛತೆ", "सफाई"]
 }
-
 def classify_complaint(text: str) -> str:
     lowered = (text or "").lower()
     scores = {category: sum(1 for word in words if word in lowered) for category, words in KEYWORDS.items()}
