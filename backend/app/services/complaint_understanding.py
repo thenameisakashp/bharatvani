@@ -24,6 +24,7 @@ LOCATION_KEYWORDS = [
 ]
 
 # Required fields for a complete complaint
+
 REQUIRED_FIELDS = {
     "description": "What is the issue?",
     "category": "Issue category",
@@ -35,6 +36,7 @@ def extract_location_from_text(text: str) -> str | None:
     """Extract location hints from voice text."""
     if not text:
         return None
+    
     text_lower = text.lower()
     for keyword in LOCATION_KEYWORDS:
         if keyword in text_lower:
@@ -45,6 +47,7 @@ def extract_location_from_text(text: str) -> str | None:
             context = text[start:end].strip()
             return context
     return None
+
 
 def has_location_info(text: str, location_data: dict) -> bool:
     """Check if location information is available."""
@@ -65,6 +68,7 @@ def analyze_complaint(
     location_data: dict | None = None,
     photo_data=None
 ) -> dict:
+    
     """
     Analyze complaint and return structured understanding.
 
@@ -85,6 +89,7 @@ def analyze_complaint(
         detected_category = category
         confidence = 0.9  # User provided category
 
+
     # Extract location from voice text
     extracted_location = extract_location_from_text(description)
 
@@ -99,7 +104,6 @@ def analyze_complaint(
     # photo is optional
 
     is_complete = len(missing) == 0
-
     # Determine department
     department = DEPARTMENT_MAPPING.get(detected_category, "General Civic Services")
 
